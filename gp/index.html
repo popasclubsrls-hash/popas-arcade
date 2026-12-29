@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<!-- Aperto da giochi.html in una cornice a tutto schermo -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gran Premio di Brindisi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Titan+One&display=swap">
+<style>
+/* Notte brindisina: indaco del cielo, verde Popa's, oro delle luminarie */
+:root{color-scheme:dark;--notte:#171033;--verde:#14593a;--buio:#0b2c1d;--oro:#ffd056;--crema:#fff4d8;--rosso:#e2382a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--notte);color:var(--crema);font:600 16px/1.4 Figtree,Arial,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+canvas,.pieno{position:fixed;inset:0;width:100%;height:100%}
+#gioco{touch-action:none;display:block}
+.pieno{pointer-events:none;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.grande{font:400 27px/1 "Titan One",Arial,sans-serif;color:#3a1c00;background:linear-gradient(#ffe07a,#ffb52a);border-radius:20px;min-height:64px;padding:0 34px;box-shadow:0 7px 0 #b5650f,0 16px 30px #0007;transition:transform .08s,box-shadow .08s}
+.grande:active{transform:translateY(5px);box-shadow:0 2px 0 #b5650f,0 6px 14px #0007}
+.altro{background:#0b2c1dcc;border-radius:16px;min-height:48px;padding:0 20px}
+.tondo{width:48px;height:48px;border-radius:50%;background:#0b2c1dcc;display:grid;place-items:center;flex:none}
+.tondo svg{width:22px;height:22px;fill:var(--crema)}
+.audio .x{display:none}.audio.zitto .x{display:block}.audio.zitto .o{display:none}
+#velo{background:radial-gradient(ellipse at 50% 45%,#0000 52%,#0a0420a6 100%)}
+#scie{opacity:0;transition:opacity .25s;background:repeating-conic-gradient(from 0deg at 50% 42%,#ffd98a00 0 5deg,#ffd98a3d 5.6deg 6deg,#ffd98a00 6.6deg 11deg);-webkit-mask:radial-gradient(circle at 50% 42%,#0000 34%,#000 78%);mask:radial-gradient(circle at 50% 42%,#0000 34%,#000 78%)}
+#colpo{opacity:0;background:radial-gradient(ellipse at center,#0000 35%,#ff2a1a99)}#colpo.su{animation:c .6s ease-out}@keyframes c{from{opacity:1}to{opacity:0}}
+#carico{display:grid;place-items:center;text-align:center;background:var(--notte);z-index:9;font-size:18px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gioco" aria-label="Il gioco: gara di kart di notte per Brindisi"></canvas>
+<div id="velo" class="pieno"></div><div id="scie" class="pieno"></div><div id="colpo" class="pieno"></div>
+
+<style>
+#cip{opacity:0;transition:opacity .3s;background:radial-gradient(circle at 30% 30%,#cfeaff66,#0000 22%),radial-gradient(circle at 72% 58%,#cfeaff66,#0000 26%),#b9d8ff1f;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#menu{display:flex;flex-direction:column;align-items:center;text-align:center}
+#menu header{width:100%;display:flex;justify-content:space-between;align-items:center}
+.prova{background:var(--rosso);color:#fff;border-radius:99px;padding:6px 14px;font-size:14px}
+h1{font:400 clamp(38px,12.6vw,66px)/.9 "Titan One",Arial,sans-serif;color:var(--crema);margin-top:8px;transform:rotate(-3deg);text-shadow:0 2px 0 #7fb4ff,0 4px 0 #1f62d0,0 7px 0 #123a86,0 10px 0 #0a1d4a,0 18px 26px #0009}
+h1 small{display:block;font-size:.52em;line-height:1.05}
+#menu footer{margin-top:auto;width:100%;max-width:410px;display:grid;gap:10px}#potI{width:26px;height:26px;vertical-align:-8px;margin-right:3px}
+#pg{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pg div{flex:1;text-shadow:0 2px 8px #000c}#pg{background:#0b2c1dbf;border-radius:20px;padding:9px 8px}#pgNome{font:400 25px/1 "Titan One",Arial,sans-serif;display:block}#kNome{display:block;font-weight:800;color:var(--oro);font-size:16px;line-height:1.3}#pgChe{font-size:14px;line-height:1.25}
+#punti5{display:none}#punti5 i{width:9px;height:9px;border-radius:9px;background:#fff4d859}#punti5 i[aria-current=true]{background:var(--oro);width:22px}
+.scelte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#0b2c1dd9;border-radius:16px;padding:4px}.scelte.due{grid-template-columns:1fr;padding:3px;gap:0}.scelte.due button{min-height:44px;padding:0 13px}#vai{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}#vai .grande{min-height:78px;padding:0 10px}.scelte button{background:none;min-height:44px;border-radius:12px;font-weight:700;font-size:15px;padding:0 4px}.scelte [aria-pressed=true]{background:var(--crema);color:#14402b}
+#rec{font-size:15px;text-shadow:0 2px 6px #000}
+@media(min-aspect-ratio:8/10){#menu{align-items:flex-end;background:linear-gradient(90deg,#17103300 45%,#171033c9 72%)}#menu footer{margin:0 0 auto;max-width:min(400px,44vw)}h1{margin:auto 0 16px;width:min(420px,46vw);font-size:clamp(30px,10vh,62px)}}
+</style>
+<div id="cip" class="pieno"></div>
+<section id="menu" class="pieno" hidden>
+  <header><button id="torna" class="altro" onclick="parent.postMessage('gp-esci','*')">← Giochi</button><button class="tondo audio" aria-label="Spegni il suono"><svg class="o" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm13-1.5v9a5 5 0 0 0 0-9zM16 3v2.2a7 7 0 0 1 0 13.6V21a9 9 0 0 0 0-18z"/></svg><svg class="x" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm18.5.9-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1z"/></svg></button></header>
+  <h1><small>Gran Premio di</small>Brindisi</h1>
+  <footer>
+    <div id="pg"><button id="prima" class="tondo" aria-label="Pilota precedente"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button><div aria-live="polite"><span id="pgNome"></span><span id="kNome"></span><span><img id="potI" alt=""><span id="pgChe" style="display:inline"></span></span><span id="punti5"><i></i><i></i><i></i><i></i><i></i></span></div><button id="dopo" class="tondo" aria-label="Pilota successivo"><svg viewBox="0 0 24 24"><path d="m8 3 10 9L8 21z"/></svg></button></div>
+    <div class="scelte" role="group" aria-label="Difficoltà"><button data-l="0">Tranquillo</button><button data-l="1">Tosto</button><button data-l="2">Spietato</button></div>
+    <div id="vai"><div class="scelte due" role="group" aria-label="Durata"><button data-g="3">3 giri</button><button data-g="5">5 giri</button></div><button id="corri" class="grande">In pista!</button></div><p id="rec"></p>
+  </footer>
+</section>
+
+<style>
+#hud .alto{display:flex;align-items:flex-start;gap:12px}
+#pos{font:400 60px/.85 "Titan One",Arial,sans-serif;color:var(--oro);text-shadow:0 4px 0 #a8650f,0 8px 14px #000b;min-width:74px}
+#num{margin-left:auto;text-align:right;text-shadow:0 2px 6px #000d;font-variant-numeric:tabular-nums;line-height:1.3}#tempo{font:400 24px/1.1 "Titan One",Arial,sans-serif;display:block}#num span{display:block;font-size:15px}
+#mappa{width:88px;height:100px;position:absolute;left:14px;top:calc(84px + env(safe-area-inset-top))}
+#ogg{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(38px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;background:#0b2c1da8;border:5px solid #fff4d866;padding:0;transition:transform .12s;touch-action:none}
+#ogg.ha{border-color:var(--oro);background:#14593ae6;animation:puls 1s infinite}#ogg:active{transform:scale(.92)}#ogg img{width:84px;height:84px;display:block;margin:5px auto;pointer-events:none}#oggN{position:absolute;left:50%;top:100%;translate:-50% 4px;font-size:14px;white-space:nowrap;text-shadow:0 2px 5px #000}
+#pot{position:absolute;right:calc(28px + env(safe-area-inset-right));bottom:calc(164px + env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;padding:0;background:radial-gradient(circle,#2a1030 56%,#0000 58%),conic-gradient(#ff5fd0 var(--c,0%),#fff4d833 0);touch-action:none;transition:transform .12s}#pot img{width:56px;height:56px;display:block;margin:0 auto;opacity:.45;pointer-events:none}#pot.ha{background:radial-gradient(circle,#a3186f 56%,#0000 58%),conic-gradient(#ffd056 100%,#0000 0);animation:puls 1s infinite}#pot.ha img{opacity:1}#pot:active{transform:scale(.92)}
+#cronaca{position:absolute;left:16px;top:calc(196px + env(safe-area-inset-top));font-size:14px;display:grid;gap:3px;justify-items:start}#cronaca p{background:#120a2cb3;border-radius:9px;padding:3px 9px;animation:entra .25s}@keyframes entra{from{opacity:0;translate:-16px}}
+#oggN{right:-6px;left:auto;translate:0 4px}
+@keyframes puls{50%{box-shadow:0 0 0 9px #ffd05638}}
+#sug{position:absolute;left:0;right:0;top:25%;font:400 clamp(24px,7.2vw,38px)/1.05 "Titan One",Arial,sans-serif;text-align:center;padding:0 24px;opacity:0;transform:scale(.7);transition:opacity .13s,transform .22s cubic-bezier(.2,1.8,.5,1);text-shadow:0 3px 0 var(--buio),0 6px 16px #000c}
+#sug.su{opacity:1;transform:none}#sug.oro{color:var(--oro)}#sug.male{color:#ff9a86}#sug.conta{font-size:clamp(56px,19vw,110px);color:var(--oro)}
+#aiuto{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom));text-align:center;padding:0 130px 0 20px;font-size:15px;text-shadow:0 2px 6px #000}
+</style>
+<section id="hud" class="pieno" hidden>
+  <div class="alto"><b id="pos"></b><div id="num"><b id="tempo"></b><span id="giro"></span><span><span id="pn" style="display:inline"></span> panini · cervi <span id="cv" style="display:inline"></span></span></div><button id="stop" class="tondo" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button></div>
+  <canvas id="mappa" width="176" height="200" aria-hidden="true"></canvas>
+  <div id="sug" aria-live="polite"></div>
+  <p id="aiuto"></p>
+  <div id="cronaca" aria-hidden="true"></div>
+  <button id="pot" aria-label="Potere speciale"><img id="potH" alt=""></button>
+  <button id="ogg"><img id="oggI" alt="" hidden><span id="oggN"></span></button>
+</section>
+
+<style>
+#fine,#pausa{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center}
+#pausa{background:#120a2cb8;justify-content:center;gap:16px}h2{font:400 clamp(32px,9.5vw,48px)/1 "Titan One",Arial,sans-serif;text-shadow:0 3px 0 #c77f1a,0 6px 0 var(--buio),0 12px 22px #000a}
+.foglio{width:100%;max-width:410px;background:linear-gradient(#14593af2,#0b2c1df7);border-radius:28px;padding:18px 18px 18px;display:grid;gap:11px;box-shadow:0 20px 50px #0009;pointer-events:auto}
+#fCl{list-style:none;padding:0;display:grid;gap:3px;text-align:left}#fCl li{display:flex;align-items:center;gap:10px;padding:4px 12px;border-radius:10px;background:#0003;font-size:15px}#fCl .tu{background:var(--oro);color:#2a1a00;font-weight:800}#fCl i{width:12px;height:12px;border-radius:50%}#fCl b{margin-left:auto;font-variant-numeric:tabular-nums}
+.tre{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:13px;line-height:1.25}.tre b{display:block;font:400 20px/1.2 "Titan One",Arial,sans-serif;color:var(--oro)}
+.cur{background:#fff4d8;color:#2a1a10;border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.35;text-align:left}.cur b{display:block;color:#a34a10}
+.foglio nav{display:grid;grid-template-columns:1fr auto;gap:12px}.foglio .grande{font-size:22px;padding:0 14px;min-height:58px}.foglio .altro{min-height:58px}
+@media(min-aspect-ratio:8/10){#fine{align-items:flex-end;justify-content:center}.foglio{max-width:min(410px,46vw);padding:14px;gap:8px}}
+</style>
+<section id="fine" class="pieno" hidden><div class="foglio"><div><h2 id="fTit"></h2><p id="fTxt" style="margin-top:9px"></p></div><ol id="fCl"></ol>
+  <div class="tre"><div><b id="fTempo"></b><span id="fTempoT"></span></div><div><b id="fGiro"></b>giro migliore</div><div><b id="fBot"></b><span id="fBotT"></span></div><div><b id="fCervi"></b>cervi d'oro</div></div>
+  <div class="cur"><b id="fCurT"></b><span id="fCur"></span></div>
+  <nav><button id="ancora" class="grande">Rivincita!</button><button id="cambia" class="altro">Cambia<br>pilota</button></nav></div></section>
+<section id="pausa" class="pieno" hidden><h2>Pausa</h2><p style="max-width:320px">Trascina il dito per sterzare. Tieni lo sterzo a fondo per derapare e, quando lasci, parte il turbo. Il cerchio viola è il potere del tuo pilota: si carica correndo, con i panini e con i colpi dati. Al computer: frecce, spazio e Maiusc.</p><button id="riprendi" class="grande">Riprendi</button><div style="display:flex;gap:12px"><button id="esci" class="altro">Torna al menu</button><button class="tondo audio" aria-label="Spegni il suono"><svg class="o" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm13-1.5v9a5 5 0 0 0 0-9zM16 3v2.2a7 7 0 0 1 0 13.6V21a9 9 0 0 0 0-18z"/></svg><svg class="x" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zm18.5.9-1.4-1.4-2.1 2.1-2.1-2.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1z"/></svg></button></div></section>
+<div id="carico" class="pieno"><p>Accendo le luminarie…</p></div>
+<script type="module" src="kart.js"></script>
+</body>
+</html>
