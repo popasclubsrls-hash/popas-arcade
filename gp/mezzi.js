@@ -24,7 +24,7 @@ const MOD = {
 export function creaKart(k, specchio) {
   const d = STAFF.find(s => s.k === k), g = new THREE.Group(), corpo = new THREE.Group(), key = '_k' + k; g.add(corpo);
   if (!MOD[key]) { const S = new B(), E = new B(), A = new B(), R1 = new B(), R2 = new B(); base(S, d.k === 'silvia' ? '#ff2fb8' : '#ffd056'); MOD[k](S, E, A); ruota(R1, 0, 0, 0, .3, .26, k === 'aldo' ? '#ffd056' : '#d9dce0'); ruota(R2, 0, 0, 0, .36, .34, k === 'aldo' ? '#ffd056' : '#d9dce0'); MOD[key] = { S: S.build(null, .09), E: E.build(), A: A.build(), R1: R1.build(null, .06), R2: R2.build(null, .06) }; }
-  const G = MOD[key], m = specchio ? mat.lucidoR : mat.lucido, add = (geo, mm, pad = corpo) => { const x = new THREE.Mesh(geo, mm); x.frustumCulled = false; x.castShadow = !specchio && mm === m; pad.add(x); return x; };
+  const G = MOD[key], m = specchio ? mat.lucidoR : mat.lucido, add = (geo, mm, pad = corpo) => { const x = new THREE.Mesh(geo, mm); x.frustumCulled = false; x.castShadow = !specchio && mm === m; x.userData.ombra = x.castShadow; pad.add(x); return x; };
   add(G.S, m); if (G.E.index.count) add(G.E, mat.luce); if (!specchio && G.A.index.count) add(G.A, mat.alone).renderOrder = 5;
   const ru = [[-.66, .3, .78, 'R1'], [.66, .3, .78, 'R1'], [-.68, .36, -.78, 'R2'], [.68, .36, -.78, 'R2']].map(([x, y, z, r]) => { const p = new THREE.Group(); p.position.set(x, y, z); g.add(p); p.userData.m = add(G[r], m, p); return p; });
   const p = persona(k, specchio); p.root.scale.setScalar(.86 * d.h); p.root.position.set(0, .3, -.28); corpo.add(p.root);

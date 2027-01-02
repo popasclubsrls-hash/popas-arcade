@@ -38,6 +38,8 @@ const G = (k, f) => { if (!cacheG.has(k)) cacheG.set(k, f()); return cacheG.get(
 export class B {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; }
   add(g, color, x = 0, y = 0, z = 0, o = {}) {
+    if (B.lite && !this.intero) { // versione da lontano: via ringhiere, vasi, stecche delle persiane
+      if (!g.boundingBox) g.computeBoundingBox(); const q = g.boundingBox, e = o.s || [1, 1, 1], m = [(q.max.x - q.min.x) * e[0], (q.max.y - q.min.y) * e[1], (q.max.z - q.min.z) * e[2]].sort((a, b) => b - a); if (m[0] < .7 || m[1] < .13) return this; }
     const c = col(color), k = o.k || 1, base = this.p.length / 3, pa = g.attributes.position, na = g.attributes.normal, ua = g.attributes.uv;
     const s = o.s || [1, 1, 1], r = o.r || [0, 0, 0];
     M4.compose(V.set(x, y, z), Q.setFromEuler(EU.set(r[0], r[1], r[2])), new THREE.Vector3(s[0], s[1], s[2])); N3.getNormalMatrix(M4);
