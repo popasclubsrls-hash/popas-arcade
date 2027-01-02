@@ -4443,7 +4443,7 @@ $('#gMil').addEventListener('click', () => scegli(Mil));
 $('#gRun').addEventListener('click', () => scegli(Run));
 /* Gran Premio di Brindisi (kart 3D): sta nella cartella gp del repository e si apre in una cornice a tutto schermo.
    GP_V e' il commit da cui caricarlo: per aggiornarlo, pubblicare prima i file in gp e poi mettere qui il nuovo codice. */
-const GP_V = '9dcadb03a265e47f2ce5cceb47aabed74eb9db43', GP_URL = 'https://cdn.jsdelivr.net/gh/popasclubsrls-hash/popas-arcade@' + GP_V + '/gp/';
+const GP_V = '99f987cd1eedc607c4b823d900ccd4009a55554c', GP_URL = 'https://cdn.jsdelivr.net/gh/popasclubsrls-hash/popas-arcade@' + GP_V + '/gp/';
 let gpTimer = 0;
 function chiudiGp() { clearTimeout(gpTimer); const b = $('#gpBox'); if (b) b.remove(); document.body.classList.remove('gpgioca'); attivo = !document.hidden; }
 async function apriGp() {
@@ -4460,7 +4460,7 @@ async function apriGp() {
 window.addEventListener('message', e => {
   const b = $('#gpBox'), f = b && b.querySelector('iframe'); if (!f || e.source !== f.contentWindow) return;
   if (e.data === 'gp-pronto') { clearTimeout(gpTimer); b.classList.add('ok'); f.focus(); }
-  if (e.data === 'gp-partita' && idGiocatore() !== 'staff') try { traccia('gioco', 'giochi', 'gp'); } catch (er) {}
+  if (e.data === 'gp-partita' && idGiocatore() !== 'staff') try { traccia('click', 'giochi', 'gp'); } catch (er) {}
   if (e.data === 'gp-esci') chiudiGp();
 });
 $('#gGp').addEventListener('click', apriGp);
